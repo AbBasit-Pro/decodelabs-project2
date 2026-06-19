@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DecodeLabs — Project 2: API Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&family=Roboto:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mocha: #A5856E; --mocha-light: #f5ede6; --mocha-dark: #7a5f4f;
+      --ethereal: #A0D4E0; --ethereal-dark: #5ba8bc;
+      --moonlit: #F2F0EA; --moonlit-dark: #d8d5cc;
+      --text-dark: #2c2418; --text-mid: #5c4a3a; --text-light: #8a7568;
+      --green: #2e7d32; --green-bg: #e8f5e9;
+      --red: #b71c1c; --red-bg: #ffebee;
+      --blue: #1565c0; --blue-bg: #e3f2fd;
+      --orange: #e65100; --orange-bg: #fff3e0;
+      --font-h: 'Montserrat', sans-serif;
+      --font-b: 'Roboto', sans-serif;
+      --font-m: 'Roboto Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-b); background: var(--moonlit); color: var(--text-dark); min-height: 100vh; }
+
+    /* HEADER */
+    header { background: var(--text-dark); color: #fff; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-family: var(--font-h); font-size: 18px; font-weight: 700; color: #fff; }
+    .brand span { color: var(--ethereal); }
+    .badge { background: var(--mocha); color: #fff; font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; }
+
+    /* LAYOUT */
+    .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 56px); }
+
+    /* SIDEBAR */
+    .sidebar { background: #fff; border-right: 1px solid var(--moonlit-dark); padding: 1.25rem 0; overflow-y: auto; }
+    .sidebar-section { padding: 0 1rem; margin-bottom: 1.5rem; }
+    .sidebar-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-light); margin-bottom: 8px; padding: 0 0.5rem; }
+    .endpoint-btn { width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 7px 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-family: var(--font-b); font-size: 13px; color: var(--text-mid); transition: background 0.15s; margin-bottom: 2px; }
+    .endpoint-btn:hover { background: var(--moonlit); color: var(--text-dark); }
+    .endpoint-btn.active { background: var(--mocha-light); color: var(--mocha-dark); }
+    .method-badge { font-family: var(--font-m); font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 4px; min-width: 42px; text-align: center; flex-shrink: 0; }
+    .GET    { background: #e8f5e9; color: #2e7d32; }
+    .POST   { background: #e3f2fd; color: #1565c0; }
+    .PUT    { background: #fff3e0; color: #e65100; }
+    .DELETE { background: #ffebee; color: #b71c1c; }
+
+    /* MAIN */
+    .main { padding: 1.5rem; overflow-y: auto; }
+    .panel { background: #fff; border-radius: 12px; border: 1px solid var(--moonlit-dark); margin-bottom: 1.25rem; }
+    .panel-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--moonlit-dark); display: flex; align-items: center; gap: 10px; }
+    .panel-title { font-family: var(--font-h); font-size: 15px; font-weight: 700; color: var(--text-dark); }
+    .panel-body { padding: 1.25rem; }
+
+    .url-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 1rem; }
+    .method-select { padding: 9px 12px; border: 1px solid var(--moonlit-dark); border-radius: 7px; font-family: var(--font-m); font-size: 13px; font-weight: 500; color: var(--text-dark); background: #fff; cursor: pointer; }
+    .url-input { flex: 1; padding: 9px 14px; border: 1px solid var(--moonlit-dark); border-radius: 7px; font-family: var(--font-m); font-size: 13px; color: var(--text-dark); outline: none; }
+    .url-input:focus { border-color: var(--mocha); }
+    .send-btn { padding: 9px 20px; background: var(--mocha); color: #fff; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; font-family: var(--font-b); cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+    .send-btn:hover { background: var(--mocha-dark); }
+    .send-btn:disabled { background: var(--moonlit-dark); cursor: not-allowed; }
+
+    .body-label { font-size: 12px; font-weight: 500; color: var(--text-mid); margin-bottom: 6px; }
+    .body-textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--moonlit-dark); border-radius: 7px; font-family: var(--font-m); font-size: 12px; color: var(--text-dark); outline: none; resize: vertical; min-height: 100px; }
+    .body-textarea:focus { border-color: var(--mocha); }
+
+    /* RESPONSE */
+    .response-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .status-pill { font-family: var(--font-m); font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 20px; }
+    .s2xx { background: var(--green-bg); color: var(--green); }
+    .s4xx { background: var(--red-bg); color: var(--red); }
+    .s5xx { background: var(--red-bg); color: var(--red); }
+    .s3xx { background: var(--orange-bg); color: var(--orange); }
+    .time-label { font-size: 12px; color: var(--text-light); font-family: var(--font-m); }
+    .response-body { background: #1e1e2e; border-radius: 8px; padding: 1rem; overflow-x: auto; max-height: 400px; overflow-y: auto; }
+    .response-body pre { font-family: var(--font-m); font-size: 12px; color: #cdd6f4; line-height: 1.6; white-space: pre-wrap; }
+    .json-key    { color: #89b4fa; }
+    .json-string { color: #a6e3a1; }
+    .json-number { color: #fab387; }
+    .json-bool   { color: #f38ba8; }
+    .json-null   { color: #9399b2; }
+
+    /* QUICK TIPS */
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .tip-card { background: var(--moonlit); border-radius: 8px; padding: 10px 12px; border: 1px solid var(--moonlit-dark); }
+    .tip-method { font-family: var(--font-m); font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+    .tip-path { font-family: var(--font-m); font-size: 11px; color: var(--text-mid); margin-bottom: 4px; }
+    .tip-desc { font-size: 11px; color: var(--text-light); }
+
+    /* STATUS CODES REFERENCE */
+    .codes-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .code-pill { padding: 5px 12px; border-radius: 6px; font-family: var(--font-m); font-size: 12px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+    .code-pill:hover { opacity: 0.8; }
+
+    .empty-state { text-align: center; padding: 2rem; color: var(--text-light); font-size: 14px; }
+    .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Decode<span>Labs</span> — Project 2</div>
+  <span class="badge">Backend API Tester</span>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR: Endpoint List -->
+  <aside class="sidebar" aria-label="API endpoints">
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api','')">
+        <span class="method-badge GET">GET</span>/api
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/health','')">
+        <span class="method-badge GET">GET</span>/api/health
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/status-demo/201','')">
+        <span class="method-badge GET">GET</span>/api/status-demo/:code
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Users</div>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/users','')">
+        <span class="method-badge GET">GET</span>/api/users
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/users/1','')">
+        <span class="method-badge GET">GET</span>/api/users/:id
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/users/1/posts','')">
+        <span class="method-badge GET">GET</span>/api/users/:id/posts
+      </button>
+      <button class="endpoint-btn" onclick='loadEndpoint("POST","/api/users",JSON.stringify({name:"New Intern",email:"new@decodelabs.tech",role:"intern"},null,2))'>
+        <span class="method-badge POST">POST</span>/api/users
+      </button>
+      <button class="endpoint-btn" onclick='loadEndpoint("PUT","/api/users/1",JSON.stringify({name:"Ayesha Khan Updated",email:"ayesha@decodelabs.tech",role:"lead"},null,2))'>
+        <span class="method-badge PUT">PUT</span>/api/users/:id
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('DELETE','/api/users/3','')">
+        <span class="method-badge DELETE">DELETE</span>/api/users/:id
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Posts</div>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/posts','')">
+        <span class="method-badge GET">GET</span>/api/posts
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('GET','/api/posts/1','')">
+        <span class="method-badge GET">GET</span>/api/posts/:id
+      </button>
+      <button class="endpoint-btn" onclick='loadEndpoint("POST","/api/posts",JSON.stringify({userId:1,title:"My new post",body:"This is the post body content."},null,2))'>
+        <span class="method-badge POST">POST</span>/api/posts
+      </button>
+      <button class="endpoint-btn" onclick='loadEndpoint("PUT","/api/posts/1",JSON.stringify({userId:1,title:"Updated title",body:"Updated body content here."},null,2))'>
+        <span class="method-badge PUT">PUT</span>/api/posts/:id
+      </button>
+      <button class="endpoint-btn" onclick="loadEndpoint('DELETE','/api/posts/3','')">
+        <span class="method-badge DELETE">DELETE</span>/api/posts/:id
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- REQUEST PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">&#9654; Request</div>
+      </div>
+      <div class="panel-body">
+        <div class="url-bar">
+          <select class="method-select" id="method" onchange="onMethodChange()">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+          <input class="url-input" type="text" id="url" value="/api/health" placeholder="/api/users">
+          <button class="send-btn" id="send-btn" onclick="sendRequest()">Send &#9658;</button>
+        </div>
+        <div id="body-section" style="display:none">
+          <div class="body-label">Request Body (JSON)</div>
+          <textarea class="body-textarea" id="body-input" placeholder='{"name": "John Doe", "email": "john@example.com"}'></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESPONSE PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">&#8617; Response</div>
+        <div id="response-meta" class="response-meta" style="margin-left:auto; margin-bottom:0;"></div>
+      </div>
+      <div class="panel-body">
+        <div id="response-area">
+          <div class="empty-state">
+            <div class="icon">&#128313;</div>
+            <div>Select an endpoint from the sidebar and click Send</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS CODES REFERENCE -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">&#128217; HTTP Status Code Reference</div>
+      </div>
+      <div class="panel-body">
+        <div class="codes-row">
+          <span class="code-pill s2xx" onclick="loadEndpoint('GET','/api/status-demo/200','')">200 OK</span>
+          <span class="code-pill s2xx" onclick="loadEndpoint('GET','/api/status-demo/201','')">201 Created</span>
+          <span class="code-pill s2xx" onclick="loadEndpoint('GET','/api/status-demo/204','')">204 No Content</span>
+          <span class="code-pill s4xx" onclick="loadEndpoint('GET','/api/status-demo/400','')">400 Bad Request</span>
+          <span class="code-pill s4xx" onclick="loadEndpoint('GET','/api/status-demo/401','')">401 Unauthorized</span>
+          <span class="code-pill s4xx" onclick="loadEndpoint('GET','/api/status-demo/403','')">403 Forbidden</span>
+          <span class="code-pill s4xx" onclick="loadEndpoint('GET','/api/status-demo/404','')">404 Not Found</span>
+          <span class="code-pill s4xx" onclick="loadEndpoint('GET','/api/status-demo/409','')">409 Conflict</span>
+          <span class="code-pill s4xx" onclick="loadEndpoint('GET','/api/status-demo/429','')">429 Too Many Requests</span>
+          <span class="code-pill s5xx" onclick="loadEndpoint('GET','/api/status-demo/500','')">500 Server Error</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK REFERENCE -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">&#9889; RESTful Naming — Resources are Nouns</div>
+      </div>
+      <div class="panel-body">
+        <div class="tips-grid">
+          <div class="tip-card"><div class="tip-method GET">GET</div><div class="tip-path">/api/users</div><div class="tip-desc">Retrieve all users</div></div>
+          <div class="tip-card"><div class="tip-method GET">GET</div><div class="tip-path">/api/users/1</div><div class="tip-desc">Retrieve user with id=1</div></div>
+          <div class="tip-card"><div class="tip-method POST">POST</div><div class="tip-path">/api/users</div><div class="tip-desc">Create a new user</div></div>
+          <div class="tip-card"><div class="tip-method PUT">PUT</div><div class="tip-path">/api/users/1</div><div class="tip-desc">Replace user id=1</div></div>
+          <div class="tip-card"><div class="tip-method DELETE">DELETE</div><div class="tip-path">/api/users/1</div><div class="tip-desc">Delete user id=1</div></div>
+          <div class="tip-card"><div class="tip-method GET">GET</div><div class="tip-path">/api/users/1/posts</div><div class="tip-desc">Nested resource route</div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const BASE = window.location.origin;
+
+  function onMethodChange() {
+    const m = document.getElementById('method').value;
+    document.getElementById('body-section').style.display = (m === 'POST' || m === 'PUT') ? 'block' : 'none';
+  }
+
+  function loadEndpoint(method, url, body) {
+    document.getElementById('method').value = method;
+    document.getElementById('url').value = url;
+    document.getElementById('body-input').value = body || '';
+    onMethodChange();
+    document.querySelectorAll('.endpoint-btn').forEach(b => b.classList.remove('active'));
+    sendRequest();
+  }
+
+  function syntaxHighlight(json) {
+    if (typeof json !== 'string') json = JSON.stringify(json, null, 2);
+    return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+      let cls = 'json-number';
+      if (/^"/.test(match)) cls = /:$/.test(match) ? 'json-key' : 'json-string';
+      else if (/true|false/.test(match)) cls = 'json-bool';
+      else if (/null/.test(match)) cls = 'json-null';
+      return `<span class="${cls}">${match}</span>`;
+    });
+  }
+
+  async function sendRequest() {
+    const method = document.getElementById('method').value;
+    const path   = document.getElementById('url').value.trim();
+    const bodyTx = document.getElementById('body-input').value.trim();
+    const btn    = document.getElementById('send-btn');
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if ((method === 'POST' || method === 'PUT') && bodyTx) {
+      try { JSON.parse(bodyTx); opts.body = bodyTx; }
+      catch (e) {
+        showError('Invalid JSON in request body: ' + e.message);
+        btn.disabled = false; btn.textContent = 'Send ▶';
+        return;
+      }
+    }
+
+    const t0 = Date.now();
+    try {
+      const res  = await fetch(BASE + path, opts);
+      const ms   = Date.now() - t0;
+      const code = res.status;
+      let data;
+      try { data = await res.json(); } catch { data = null; }
+
+      const cls = code >= 500 ? 's5xx' : code >= 400 ? 's4xx' : code >= 300 ? 's3xx' : 's2xx';
+      document.getElementById('response-meta').innerHTML =
+        `<span class="status-pill ${cls}">${code}</span><span class="time-label">${ms}ms</span>`;
+
+      const area = document.getElementById('response-area');
+      if (data === null) {
+        area.innerHTML = `<div class="empty-state"><div class="icon">&#10003;</div><div>${code} — No content body returned.</div></div>`;
+      } else {
+        area.innerHTML = `<div class="response-body"><pre>${syntaxHighlight(JSON.stringify(data, null, 2))}</pre></div>`;
+      }
+    } catch (err) {
+      showError('Network error: ' + err.message + '. Is the server running?');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Send ▶';
+  }
+
+  function showError(msg) {
+    document.getElementById('response-meta').innerHTML = `<span class="status-pill s5xx">Error</span>`;
+    document.getElementById('response-area').innerHTML =
+      `<div class="response-body"><pre style="color:#f38ba8">${msg}</pre></div>`;
+  }
+
+  onMethodChange();
+</script>
+</body>
+</html>
